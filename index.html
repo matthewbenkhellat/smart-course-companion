@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scholio — Sign In and Login In</title>
+   <!-- Boxicons library for icons -->
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <!-- External CSS file -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Main container holding login, register, and toggle panels -->
+  <div class = "container">
+
+         <!-- Login Form Section -->
+      <div class = "form-box login">
+          <form action ="">
+              <h1>Login</h1>
+
+              <div class ="input-box">
+                  <input id="loginUsername" type="text" placeholder="Username" required>
+                  <i class='bx bxs-user'></i>
+              </div>
+              <div class ="input-box">
+                  <input id="loginPassword" type="password" placeholder="Password" required>
+                  <i class='bx bxs-lock-alt'></i>
+              </div>
+              <button type="button" class="btn" onclick="loginUser()">
+                Login into your Scholio account
+                </button>
+          </form>
+      </div>
+
+      <!-- Registration Form Section -->
+      <div class = "form-box register">
+          <form action ="">
+              <h1>Registration</h1>
+
+              <div class ="input-box">
+                  <input type ="text" placeholder="Name" required>
+                  <i class='bx bxs-contact'></i>
+              </div>
+
+              <div class="input-box">
+                <select required>
+                    <option value="" disabled selected>Occupation</option>
+                    <option value="student">Student</option>
+                    <option value="instructor">Instructor</option>
+                </select>
+                <i class='bx bxs-book-alt'></i>
+                </div>
+
+              <div class ="input-box">
+                  <input type ="email" placeholder="email" required>
+                  <i class='bx bxs-envelope'></i>
+              </div>
+
+              <div class ="input-box">
+                  <input type ="text" placeholder="Username" required>
+                  <i class='bx bxs-user'></i>
+              </div>
+
+              <div class ="input-box">
+                  <input type ="password" placeholder="Password" required>
+                  <i class='bx bxs-lock-alt'></i>
+              </div>
+              
+             <button type="submit" class ="btn" onclick="registerUser()">Create your Scholio account</button>
+          </form>
+      </div>
+
+     <!-- Toggle Section (switches between login and register view) -->
+      <div class ="toggle-box">
+        <div class="toggle-panel toggle-left">
+          <h2>Welcome to Scholio</h2>
+          <br>
+          <p>Scholio is your personal academic sidekick, keeping everything organized in one place so nothing slips through the cracks. Instead of scrambling to remember what's due next week, you'll always know exactly where you stand in every course. Watching your progress build week by week is the kind of motivation that actually keeps you going. Log in, take control of your semester, and start turning that stress into success.</p>
+          <p> Don't have an account? Sign up now!</p>
+          <button type="submit" class="btn register-btn">Register</button>
+        </div>
+        <div class="toggle-panel toggle-right">
+          <h2>Welcome Back to Scholio</h2>
+          <br>
+          <p>"Your courses, your progress, your success." Log in to take control of your semester, track your progress week by week, and turn stress into success.</p>
+          <p> Already have an account? Login now!</p>
+          <button type="submit" class="btn login-btn">Login</button>
+        </div>
+      </div>
+  </div>
+
+   <!-- External JavaScript file (handles toggle) -->
+  <script src="script.js"></script>
+</body>
+</html>

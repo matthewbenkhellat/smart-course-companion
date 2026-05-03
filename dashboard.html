@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scholio — Student Dashboard</title>
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" >
+  <link rel="stylesheet" href="styles2.css">
+</head>
+<body>
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <i class='bx bxs-graduation'></i>
+    Smart Course Companion: Scholio
+  </div>
+  <ul>
+  <li><a href="dashboard.html" class="active"><i class='bx bxs-dashboard'></i> Dashboard</a></li>
+  <li>
+    <a href="course.html">
+      <i class='bx bxs-book-alt'></i> Courses
+    </a>
+  </li>
+  <li><a href="grades.html"><i class='bx bxs-check-circle'></i> Grades</a></li>
+  <li><a href="index.html" class="logout"><i class='bx bx-log-out'></i> Logout</a></li>
+</ul>
+</nav>
+<!-- PAGE -->
+<div class="page">
+  <!-- Welcome Banner -->
+  <div class="welcome-banner">
+  <div class="welcome-text">
+    <h1 id="welcome-name">Welcome</h1>
+    <p>Here's your academic overview</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="num" id="total-courses">0</div>
+      <div class="label">Courses</div>
+    </div>
+    <div class="stat-box">
+      <div class="num" id="pending-count">0</div>
+      <div class="label">Pending</div>
+    </div>
+    <div class="stat-box">
+      <div class="num" id="avg-grade">0%</div>
+      <div class="label">Avg Grade</div>
+    </div>
+  </div>
+</div>
+  <!-- Two Columns -->
+  <div class="columns">
+    <!-- The left collum: Adding the Courses and the overview -->
+    <div class="left-col">
+      <!-- Add New Course  -->
+      <div class="new-course">
+        <h2><i class='bx bx-plus-circle' style="color:#4e75f5"></i> Add New Course</h2>
+        <!--Form-->
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Course Name</label>
+            <input id="course-name-input" type="text" placeholder="e.g. Web Programming"/>
+          </div>
+          <div class="form-group">
+            <label>Course Code</label>
+            <input id="course-code-input" type="text" placeholder="e.g. SOEN 287"/>
+          </div>
+          <div class="form-group">
+            <label>Instructor</label>
+            <input id="course-instructor-input" type="text" placeholder="e.g. Dr. Smith"/>
+          </div>
+          <div class="form-group">
+            <label>Term</label>
+            <select id="course-term-input">
+              <option value="" disabled selected>Select Term</option>
+              <option value="Winter 2026">Winter 2026</option>
+              <option value="Summer 2026">Summer 2026</option>
+              <option value="Fall 2026">Fall 2026</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-cancel">Cancel</button>
+          <button class="btn btn-save" id="add-course-btn" >Add Course</button>
+        </div>
+      </div>
+       <!-- Course Overview (bookshelf) -->
+      <div class="course-section">
+        <div class="section-header">
+          <h2><i class='bx bxs-book-open' style="color:#4e75f5"></i> Course Overview</h2>
+        </div>
+          <div class="books" id="courses-container"></div>
+      </div>
+    </div>
+    <!-- RIGHT: Upcoming Assessments -->
+    <div class="upcoming-section">
+      <div class="section-header">
+        <h2><i class='bx bxs-calendar-event' style="color:#4e75f5"></i> Upcoming Assessments</h2>
+      </div>
+      <div id="assessments-container"></div> 
+      </div>
+    </div>
+  </div>
+ <div style="padding: 0 40px 30px 40px;">
+  <div class="manage-course">
+  <h2>
+    <i class='bx bx-slider-alt' style="color:#4e75f5"></i>
+    Manage Courses
+  </h2>
+  <div id="manage-courses-container"></div>
+</div>  
+</div>
+</div>
+</div>
+<div id="editCourseModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:999; align-items:center; justify-content:center;">
+  <div style="background:white; padding:24px; border-radius:16px; width:420px; max-width:90%; margin:auto;">
+    <h2>Edit Course</h2>
+    <div class="form-group">
+      <label>Course Name</label>
+      <input id="edit-course-name" type="text" placeholder="e.g. Web Programming">
+    </div>
+    <div class="form-group">
+      <label>Course Code</label>
+      <input id="edit-course-code" type="text" placeholder="e.g. SOEN 287">
+    </div>
+    <div class="form-group">
+  <label>Instructor</label>
+  <input id="edit-course-instructor" type="text" placeholder="e.g. Dr. Smith">
+</div>
+<div class="form-group">
+  <label>Term</label>
+  <select id="edit-course-term">
+    <option value="Winter 2026">Winter 2026</option>
+    <option value="Summer 2026">Summer 2026</option>
+    <option value="Fall 2026">Fall 2026</option>
+  </select>
+</div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+      <button onclick="closeEditCourseModal()" style="padding:10px 18px; border-radius:8px; background:#e5e7eb; color:#374151; font-weight:600; cursor:pointer;">Cancel</button>
+      <button onclick="saveEditedCourse()" style="padding:10px 18px; border-radius:8px; background:#4e75f5; color:white; font-weight:600; cursor:pointer;">Save Changes</button>
+    </div>
+  </div>
+</div>
+<script>
+// keep track of course being edited
+window.editingCourseId = null;
+
+ // load dashboard info (name, stats)
+ function loadDashboard() {
+    const userId = localStorage.getItem("userId");
+    const userName = localStorage.getItem("name") || "Student";
+    fetch(`http://localhost:3000/api/student/dashboard?userId=${userId}`)
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("welcome-name").textContent = "Welcome, " + userName;
+        document.getElementById("total-courses").textContent = data.totalCourses;
+        document.getElementById("pending-count").textContent = data.pending;
+        document.getElementById("avg-grade").textContent = data.average + "%";
+      });
+  }
+  // load all courses from backend
+  function loadCourses() {
+    const userId = localStorage.getItem("userId");
+    fetch(`http://localhost:3000/api/student/courses?userId=${userId}`)
+      .then(res => res.json())
+      .then(courses => {
+        const booksContainer = document.getElementById("courses-container");
+        const manageContainer = document.getElementById("manage-courses-container");
+        booksContainer.innerHTML = "";
+        manageContainer.innerHTML = "";
+        courses.forEach((course, index) => {
+          // create course card (books view)
+          const book = document.createElement("div");
+          book.className = "book " + getCourseColorClass(course.code, courses);
+          book.innerHTML = `
+            <div class="book-code">${course.code}</div>
+            <div class="book-title">${course.name}</div>
+          `;
+          // when clicking course → go to course page
+          book.addEventListener("click", function () {
+            localStorage.setItem("selectedCourseName", course.name);
+            localStorage.setItem("selectedCourseCode", course.code);
+             localStorage.setItem("selectedCourseInstructor", course.instructor || "");
+            localStorage.setItem("selectedCourseTerm", course.term || "");
+            window.location.href = "course.html";
+          });
+          booksContainer.appendChild(book);
+          // create row in manage section
+          const row = document.createElement("div");
+          row.className = "mc-row";
+          row.innerHTML = `
+            <span class="mc-dot ${getCourseColorClass(course.code, courses)}"></span>
+            <div class="mc-info">
+             <div class="mc-name">${course.name}</div>
+             <div class="mc-code">${course.code}</div>
+            </div>
+            <div class="mc-actions">
+              <button class="mc-btn mc-btn-edit">Edit</button>
+              <button class="mc-btn mc-btn-delete">Delete</button>
+             </div>
+          `;
+
+          row.addEventListener("click", function () {
+            localStorage.setItem("selectedCourseName", course.name);
+            localStorage.setItem("selectedCourseCode", course.code);
+            localStorage.setItem("selectedCourseInstructor", course.instructor);
+            localStorage.setItem("selectedCourseTerm", course.term);
+
+             window.location.href = "course.html";
+          });
+
+          // delete course
+          row.querySelector(".mc-btn-delete").addEventListener("click", function (e) {
+            e.stopPropagation();
+            fetch(`http://localhost:3000/api/student/courses/${course.id}?userId=${localStorage.getItem("userId")}`, {
+               method: "DELETE"
+            })
+            .then(res => res.json())
+            .then(() => {
+              loadCourses();
+              loadDashboard();
+              loadAssessments();
+            });
+          });
+          // open edit modal
+           row.querySelector(".mc-btn-edit").addEventListener("click", function (e) {
+              e.stopPropagation();
+              window.editingCourseId = course.id;
+              document.getElementById("edit-course-name").value = course.name;
+              document.getElementById("edit-course-code").value = course.code;
+              document.getElementById("edit-course-instructor").value = course.instructor || "";
+              document.getElementById("edit-course-term").value = course.term || "";
+              openEditCourseModal();
+            });
+          manageContainer.appendChild(row);
+        });
+      });
+  }
+
+   // load upcoming assessments
+ function loadAssessments() {
+  const userId = localStorage.getItem("userId");
+  Promise.all([
+    fetch(`http://localhost:3000/api/student/courses?userId=${userId}`).then(res => res.json()),
+    fetch(`http://localhost:3000/api/student/assessments?userId=${userId}`).then(res => res.json())
+  ])
+  .then(([courses, assessments]) => {
+    const container = document.getElementById("assessments-container");
+    container.innerHTML = "";
+
+    const courseCodes = courses.map(course => course.code);
+
+    const validAssessments = assessments.filter(item =>
+    courseCodes.includes(item.course) && item.status !== "completed"
+    );
+
+    validAssessments.forEach(item => {
+      const assessment = document.createElement("div");
+      assessment.className = "assessment-item";
+
+      const colorStyle = getCourseColorStyle(item.course, courses);
+
+      const courseObj = courses.find(c => c.code === item.course);
+
+assessment.innerHTML = `
+  <div class="assess-date" style="background:${colorStyle.bg}; color:${colorStyle.text};">
+    <div class="day">${item.day}</div>
+    <div class="month">${item.month}</div>
+  </div>
+  <div class="assess-info">
+    <div class="assess-title">${item.title}</div>
+    <div class="assess-course">
+      ${item.course} — ${courseObj ? courseObj.name : ""}
+    </div>
+  </div>
+`;
+
+      container.appendChild(assessment);
+    });
+  });
+}
+document.addEventListener("DOMContentLoaded", function () {
+ 
+  // return color for course UI
+  function getColor(i) {
+    const colors = ["blue", "green", "orange", "purple"];
+    return colors[i % colors.length];
+  }
+   // handle add / update course
+  document.getElementById("add-course-btn").addEventListener("click", function () {
+  const name = document.getElementById("course-name-input").value;
+  const code = document.getElementById("course-code-input").value;
+  const instructor = document.getElementById("course-instructor-input").value;
+  const term = document.getElementById("course-term-input").value;
+  const userId = localStorage.getItem("userId");
+  if (!userId) {
+  alert("Please log in first");
+  return;
+}
+  if (!name || !code) return;
+  // update course
+  if (window.editingCourseId) {
+    fetch(`http://localhost:3000/api/student/courses/${window.editingCourseId}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ userId, name, code, instructor, term })
+    })
+    .then(res => res.json())
+    .then(() => {
+      document.getElementById("course-name-input").value = "";
+      document.getElementById("course-code-input").value = "";
+      document.getElementById("course-instructor-input").value = "";
+      document.getElementById("course-term-input").value = "";
+      document.getElementById("add-course-btn").textContent = "Add Course";
+      window.editingCourseId = null;
+      loadCourses();
+      loadDashboard();
+    });
+  } else {
+    // add new course
+    fetch("http://localhost:3000/api/student/courses", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ userId, name, code, instructor, term })
+    })
+    .then(res => res.json())
+    .then(() => {
+      document.getElementById("course-name-input").value = "";
+      document.getElementById("course-code-input").value = "";
+      document.getElementById("course-instructor-input").value = "";
+      document.getElementById("course-term-input").value = "";
+      loadCourses();
+      loadDashboard();
+    });
+  }
+});
+// initial load
+  loadDashboard();
+  loadCourses();
+  loadAssessments();
+});
+// open edit modal
+function openEditCourseModal() {
+  document.getElementById("editCourseModal").style.display = "flex";
+}
+// close edit modal
+function closeEditCourseModal() {
+  document.getElementById("editCourseModal").style.display = "none";
+}
+// save edited course changes
+function saveEditedCourse() {
+  const name = document.getElementById("edit-course-name").value;
+  const code = document.getElementById("edit-course-code").value;
+  const instructor = document.getElementById("edit-course-instructor").value;
+  const term = document.getElementById("edit-course-term").value;
+  const userId = localStorage.getItem("userId");
+
+  if (!userId) {
+    alert("Please log in first");
+    return;
+  }
+
+  if (!name || !code || !instructor || !term) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  fetch(`http://localhost:3000/api/student/courses/${window.editingCourseId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ userId, name, code, instructor, term })
+  })
+  .then(res => res.json())
+  .then(() => {
+    closeEditCourseModal();
+    window.editingCourseId = null;
+    loadCourses();
+    loadDashboard();
+    loadAssessments();
+  })
+  .catch(err => {
+    console.log(err);
+    alert("Error updating course");
+  });
+}
+
+function getCourseColorClass(courseCode, courses) {
+  const index = courses.findIndex(course => course.code === courseCode);
+  const colors = ["blue", "green", "orange", "purple"];
+  return colors[index % colors.length];
+}
+
+function getCourseColorStyle(courseCode, courses) {
+  const colorClass = getCourseColorClass(courseCode, courses);
+
+  if (colorClass === "green") {
+    return { bg: "linear-gradient(180deg,#22c55e,#15803d)", text: "#ffffff" };
+  }
+  if (colorClass === "orange") {
+    return { bg: "linear-gradient(180deg,#f59e0b,#c2410c)", text: "#ffffff" };
+  }
+  if (colorClass === "purple") {
+    return { bg: "linear-gradient(180deg,#8b5cf6,#6d28d9)", text: "#ffffff" };
+  }
+
+  return { bg: "linear-gradient(180deg,#4e75f5,#1d4ed8)", text: "#ffffff" };
+}
+</script>
+</body>
+</html>

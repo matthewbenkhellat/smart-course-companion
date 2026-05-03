@@ -1,0 +1,859 @@
+  /* Reset & base styles */
+  * {
+      margin: 0; padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      border: none;
+      outline: none;
+    }
+
+    /* Full page layout & background */
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e2e2e2, #4e75f5);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ----Navigation bar -----*/
+    /* Top navigation bar */
+    nav {
+      width: 100%;
+      background: #03207e;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    /* Logo styling in navigation bar */
+    .nav-logo {
+      color: #fff;
+      font-size: 17px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Logo icon in navigation bar */
+    .nav-logo i {
+       font-size: 22px; 
+       color: #7494ec; 
+    }
+
+    /* Nav list layout */
+    nav ul { 
+      list-style: none; 
+      display: flex; 
+      gap: 4px; 
+    }
+
+    /* Nav links style */
+    nav ul li a {
+      text-decoration: none;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    
+
+    /* Nav hover & active state */
+    nav ul li a:hover,
+    nav ul li a.active { 
+    background: rgba(255,255,255,0.15); 
+    color: #fff; 
+    }
+    
+    /* Logout link color */
+    nav ul li a.logout { 
+      color: #f87171; 
+    }
+
+
+
+    /* â”€â”€ PAGE â”€â”€ */
+    /* Main page container */
+    .page { 
+      flex:1; 
+      padding:28px 40px;
+       max-width:1280px; width:100%; 
+       margin:0 auto; 
+       display:flex; 
+       flex-direction:column; 
+       gap:20px; }
+
+    /* Welcome banner styling */
+    .welcome-banner {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 18px rgba(3,32,126,0.1);
+    }
+
+    /* Welcome heading */
+    .welcome-text h1 {
+       font-size: 21px; 
+       color: #03207e; 
+       font-weight: 700;
+       }
+
+    /* Welcome subtitle */
+    .welcome-text p { 
+      font-size: 13px; 
+      color: #888; 
+      margin-top: 3px; 
+    }
+
+    /* Stats row layout */
+    .stats-row { 
+      display: flex; 
+      gap: 20px;
+     }
+
+     /* Individual stat box */
+    .stat-box {
+      background: #eef0f8;
+      border-radius: 10px;
+      padding: 10px 20px;
+      text-align: center;
+    }
+
+    /* Stat number */
+    .stat-box .num { 
+      font-size: 20px; 
+      font-weight: 700; 
+      color: #03207e; 
+    }
+
+    /* Stat label */
+    .stat-box .label { 
+      font-size: 11px; 
+      color: #888; 
+    }
+   
+
+    /* â”€â”€ there are 2 colums â”€â”€ */
+    .columns {
+      display: flex;
+      gap: 22px;
+      align-items: flex-start;
+    }
+
+
+    /* â”€â”€ left side â”€â”€ */
+    .left-col {
+      flex: 1.4;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* â”€â”€ add the course form â”€â”€ */
+
+    /* Main container for the form card */
+    .new-course {
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 4px 18px rgba(3,32,126,0.1);
+    }
+    /* Section heading with icon*/
+    .new-course h2 {
+      font-size: 15px;
+      color: #03207e;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    /* Two-column layout for form inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* Shared styling for input and select */
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 9px 13px;
+      background: #eef0f8;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #333;
+      font-family: 'Poppins', sans-serif;
+    }
+    /* buttons aligned to the bottom-right */
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      justify-content: flex-end;
+    }
+
+     /* Add new course buttons styling */
+    .btn {
+      height: 38px;
+      padding: 0 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* Add new course : buttons to save and cancel */
+    .btn-save { 
+      background: #4e75f5; 
+      color: #fff; 
+    }
+    .btn-cancel { 
+      background: #eef0f8; 
+      color: #03207e; 
+    }
+    .btn-save:hover { background: #3558d4; }
+    .btn-cancel:hover { background: #dde0f0; }
+
+
+
+   /* the course section */
+    .course-section {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 18px rgba(3,32,126,0.1);
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .section-header h2 { 
+      font-size: 15px; 
+      color: #03207e; 
+      font-weight: 700; 
+    }
+
+    .books {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      padding: 8px 4px 18px;
+      position: relative;
+    }
+    
+
+    /* the books */
+    .book {
+      position: relative;
+      width: 100px;
+      height: 136px;
+      border-radius: 2px 6px 6px 2px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 10px 8px 10px 16px;
+      cursor: default;
+      box-shadow:
+        -5px 0 0 rgba(0,0,0,0.2),
+        4px 6px 16px rgba(0,0,0,0.22);
+      
+    }
+
+    /* dark spine */
+    .book::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 13px;
+      background: rgba(0,0,0,0.22);
+      border-radius: 2px 0 0 2px;
+    }
+
+    /* page edges on the right */
+    .book::after {
+      content: '';
+      position: absolute;
+      right: -4px; top: 5px; bottom: 5px;
+      width: 5px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #ececec 0px, #ececec 2px,
+        #d5d5d5 2px, #d5d5d5 3px
+      );
+      border-radius: 0 2px 2px 0;
+      box-shadow: 1px 0 3px rgba(0,0,0,0.1);
+    }
+
+    /* the books */
+    .book.blue   {
+      background: linear-gradient(160deg, #5b84f7 0%, #1e40af 100%); 
+    }
+    .book.green  { 
+      background: linear-gradient(160deg, #34d399 0%, #065f46 100%); 
+    }
+    .book.orange { 
+      background: linear-gradient(160deg, #fb923c 0%, #9a3412 100%); 
+    }
+    .book.purple { 
+      background: linear-gradient(160deg, #c084fc 0%, #6b21a8 100%); 
+    }
+    
+    .book-code {
+      font-size: 9px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+    }
+    .book-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+    .book-instructor {
+      font-size: 9px;
+      color: rgba(255,255,255,0.6);
+      margin-top: 6px;
+    }
+
+    
+    .upcoming-section {
+      flex: 1;
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 18px rgba(3,32,126,0.1);
+      max-height: 620px;
+      overflow-y: auto;
+    }
+
+    .assessment-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .assessment-item:last-child { 
+      border-bottom: none;
+     }
+
+    .assess-date {
+      background: linear-gradient(160deg, #5b84f7 0%, #1e40af 100%);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      text-align: center;
+      min-width: 44px;
+      flex-shrink: 0;
+    }
+    .assess-date.green  { 
+      background: linear-gradient(160deg, #34d399 0%, #065f46 100%);
+     }
+    .assess-date.orange { 
+      background: linear-gradient(160deg, #fb923c 0%, #9a3412 100%);
+     }
+    .assess-date.purple { 
+      background: linear-gradient(160deg, #c084fc 0%, #6b21a8 100%);
+    }
+
+    .assess-date .day   { 
+      font-size: 17px; 
+      font-weight: 700; 
+      line-height: 1; 
+    }
+    .assess-date .month { 
+      font-size: 10px; 
+      font-weight: 500; 
+      opacity: 0.9;
+     }
+
+    .assess-info { 
+      flex: 1; }
+    .assess-title {
+       font-size: 13px; 
+       font-weight: 600; 
+       color: #1e293b; 
+      }
+    .assess-course { 
+      font-size: 11px; 
+      color: #888; 
+      margin-top: 2px; 
+    }
+
+
+
+  /* Card*/
+ /* â”€â”€ Card wrapper â”€â”€ */
+  .manage-course {
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 4px 18px rgba(3,32,126,0.1);
+  }
+
+  .manage-course h2 {
+    font-size: 15px;
+    color: #03207e;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* â”€â”€ Course rows â”€â”€ */
+  .mc-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #f7f8fc;
+    margin-bottom: 8px;
+  }
+  .mc-row:last-child { margin-bottom: 0; }
+  .mc-row:hover { background: #eef0f8; }
+
+  /* Colour dot */
+  .mc-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .mc-dot.blue   { background: #4e75f5; }
+  .mc-dot.green  { background: #22c55e; }
+  .mc-dot.orange { background: #f97316; }
+  .mc-dot.purple { background: #a855f7; }
+
+  /* Course info */
+  .mc-info { flex: 1; }
+  .mc-info .mc-name { font-size: 13px; font-weight: 600; color: #1e293b; }
+  .mc-info .mc-code { font-size: 11px; color: #aaa; margin-top: 1px; }
+
+  /* â”€â”€ Action buttons â”€â”€ */
+  .mc-actions { display: flex; gap: 6px; }
+
+  .mc-btn {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 7px;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  
+  }
+
+  .mc-btn-edit {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+  .mc-btn-edit:hover {
+    background: #4e75f5;
+    color: #fff;
+  }
+
+  .mc-btn-delete {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  .mc-btn-delete:hover {
+    background: #dc2626;
+    color: #fff;
+  }
+/* Reusable white card */
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 2px 16px rgba(78,117,245,.1);
+  margin-bottom: 24px;
+}
+
+/* Section header inside card */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.section-header h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Form  */
+
+/* Grid layout for form inputs */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+/* Individual form group */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Label styling */
+.form-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+/* Input, select, textarea styling */
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f8f9fc;
+  border: 1.5px solid #e5e7eb;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+/* Focus state */
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #4e75f5;
+  background: #fff;
+}
+
+/* Full width row */
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+/* Form buttons container */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* Buttons */
+.btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-save {
+  background: #4e75f5;
+  color: #fff;
+}
+
+.btn-cancel {
+  background: #e5e7eb;
+  color: #6b7280;
+}
+
+/* Manage courses */
+
+/* Table layout */
+.courses-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Table headers */
+.courses-table th {
+  text-align: left;
+  font-size: 12px;
+  color: #6b7280;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+/* Table cells */
+.courses-table td {
+  padding: 14px 0;
+  font-size: 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Badge style */
+.course-badge {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1d4ed8;
+}
+
+
+/* Disabled row styling */
+.row-disabled td {
+  opacity: 0.5;
+}
+
+.row-disabled .course-name {
+  text-decoration: line-through;
+}
+
+/* Wrapper */
+.toggle-label {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  display: inline-block;
+}
+
+/* Hide checkbox */
+.toggle-label input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* Slider background */
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #d1d5db;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+/* Circle */
+.toggle-slider::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 3px;
+  top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+/* Checked state */
+.toggle-label input:checked + .toggle-slider {
+  background: #22c55e;
+}
+
+.toggle-label input:checked + .toggle-slider::after {
+  transform: translateX(18px);
+}
+
+/* The course section*/
+  /* â”€â”€ ENTER MARKS FORM â”€â”€ */
+    .enter-marks {
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 4px 18px rgba(3,32,126,0.1);
+    }
+    .enter-marks h2 {
+      font-size: 15px;
+      color: #03207e;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    /* grades form uses a 5-column grid */
+    .enter-marks .form-grid {
+      grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr 1fr;
+      align-items: end;
+    }
+    .btn {
+      width: 100%;
+    }
+
+    /* â”€â”€ COURSE GRADE CARDS GRID â”€â”€ */
+    .grades-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    /* â”€â”€ SINGLE COURSE GRADE CARD â”€â”€ */
+    .grade-card {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 4px 18px rgba(3,32,126,0.1);
+    }
+
+    /* coloured top accent bar */
+    .grade-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+    .card-title-group { display: flex; flex-direction: column; gap: 3px; }
+    .card-code {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .card-name { font-size: 14px; font-weight: 700; color: #1e293b; }
+    .card-instructor { font-size: 11px; color: #aaa; }
+
+    /* big circular average badge */
+    .avg-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .avg-circle .pct { 
+      font-size: 17px; 
+      font-weight: 700; 
+      color: #fff; 
+      line-height: 1; 
+    }
+    .avg-circle .lbl { 
+      font-size: 9px; 
+      font-weight: 600; 
+      color: rgba(255,255,255,0.75); 
+      margin-top: 1px; 
+    }
+
+    /* colour variants for grade cards */
+    .blue   .avg-circle,  .blue   .card-code { background: #4e75f5; color: #4e75f5; }
+    .green  .avg-circle,  .green  .card-code { background: #22c55e; color: #22c55e; }
+    .orange .avg-circle,  .orange .card-code { background: #f97316; color: #f97316; }
+    .purple .avg-circle,  .purple .card-code { background: #a855f7; color: #a855f7; }
+
+    /* â”€â”€ ASSESSMENT TABLE â”€â”€ */
+    .assess-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .assess-table th {
+      font-size: 10px;
+      font-weight: 700;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 0 6px 8px;
+      text-align: left;
+    }
+    .assess-table th:last-child,
+    .assess-table td:last-child { text-align: right; }
+    .assess-table td {
+      padding: 8px 6px;
+      font-size: 12px;
+      color: #333;
+      border-top: 1px solid #f4f4f4;
+      vertical-align: middle;
+    }
+    .assess-name { font-weight: 600; color: #1e293b; }
+
+    /* type pill */
+    .type-pill {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+    
+    /* mark inputs */
+    .mark-input {
+      width: 44px;
+      padding: 4px 6px;
+      background: #eef0f8;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      text-align: center;
+      font-family: 'Poppins', sans-serif;
+    }
+    .mark-sep { color: #bbb; font-size: 12px; margin: 0 2px; }
+
+    /* percentage per row */
+    .row-pct { font-size: 12px; font-weight: 700; }
+
+    /* thin progress bar under table */
+    .progress-wrap {
+      margin-top: auto;
+      background: #eef0f8;
+      border-radius: 20px;
+      height: 7px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 20px;
+    }
+   
+     .blue   .progress-fill { background: #4e75f5; }
+    .green  .progress-fill { background: #22c55e; }
+    .orange .progress-fill { background: #f97316; }
+    .purple .progress-fill { background: #a855f7; }
+
+    /* grades page progress label overrides */
+    .grade-card .progress-label {
+      font-size: 10px;
+      color: #aaa;
+      margin-bottom: 0;
+      margin-top: 5px;
+    }
+    .grade-card .progress-label span:first-child {
+       color: #aaa; font-weight: 400; 
+    }
+    .grade-card .progress-label span:last-child  { 
+      color: #aaa; font-weight: 400;
+   }
+

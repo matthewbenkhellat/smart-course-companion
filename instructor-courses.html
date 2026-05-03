@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instructor Courses – Scholio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="styles3.css" />
+</head>
+<body>
+  <nav>
+    <div class="nav-logo">
+      <i class='bx bxs-graduation'></i>
+      Smart Course Companion: Scholio
+    </div>
+    <ul>
+      <li><a href="dashboard_instructor.html"><i class='bx bxs-dashboard'></i> Dashboard</a></li>
+      <li><a href="instructor-courses.html" class="active"><i class='bx bxs-book-alt'></i> Courses</a></li>
+      <li><a href="index2.html" class="logout"><i class='bx bx-log-out'></i> Logout</a></li>
+    </ul>
+  </nav>
+
+  <div class="page">
+    <div class="page-toolbar">
+      <h1><i class='bx bxs-book-open' style="color:#4e75f5"></i> Course Management</h1>
+      <div class="toolbar-right">
+        <button type="button" class="toolbar-btn toolbar-btn-outline" onclick="openModal('templateModal')">
+          <i class='bx bx-copy-alt'></i> Use Template
+        </button>
+        <button type="button" class="toolbar-btn toolbar-btn-primary" onclick="openModal('newCourseModal')">
+          <i class='bx bx-plus'></i> New Course
+        </button>
+      </div>
+    </div>
+
+    <div id="courses-container"></div>
+  </div>
+
+  <!-- New Course Modal -->
+  <div
+    class="modal-overlay"
+    id="newCourseModal"
+  >
+    <div class="modal">
+      <h2><i class='bx bx-plus-circle' style="color:#4e75f5"></i> Create New Course</h2>
+
+      <form id="new-course-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Course Title</label>
+            <input id="new-course-title" type="text" placeholder="e.g. Web Programming" />
+          </div>
+          <div class="form-group">
+            <label>Course Code</label>
+            <input id="new-course-code" type="text" placeholder="e.g. SOEN 287" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Semester</label>
+            <select id="new-course-semester">
+              <option value="" disabled selected>Select semester</option>
+              <option>Winter 2026</option>
+              <option>Summer 2026</option>
+              <option>Fall 2026</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sections</label>
+            <input id="new-course-sections" type="text" placeholder="e.g. A, B" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Enrollment Cap</label>
+            <input id="new-course-cap" type="number" min="1" placeholder="e.g. 40" required />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="new-course-status">
+              <option>Enabled</option>
+              <option>Disabled</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="new-course-description" placeholder="Brief course description..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('newCourseModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Course</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div
+    class="modal-overlay"
+    id="newCategoryModal"
+    style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; background:rgba(0,0,0,0.45);"
+  >
+    <div class="modal" style="max-width:650px; width:92%;">
+      <h2 id="category-modal-title"><i class='bx bx-category' style="color:#4e75f5"></i> Add Assessment Category</h2>
+
+      <form id="new-category-form">
+        <input type="hidden" id="category-course-id" />
+        <input type="hidden" id="category-edit-id" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category Name</label>
+            <input id="category-name" type="text" placeholder="e.g. Assignments" required />
+          </div>
+          <div class="form-group">
+            <label>Type</label>
+            <select id="category-type" required>
+              <option>Assignment</option>
+              <option>Quiz</option>
+              <option>Lab Report</option>
+              <option>Exam</option>
+              <option>Project</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Weight (%)</label>
+            <input id="category-weight" type="number" min="0" max="100" placeholder="e.g. 20" required />
+          </div>
+          <div class="form-group">
+            <label>Number of Items</label>
+            <input id="category-count" type="number" min="1" placeholder="e.g. 3" required />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('newCategoryModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="category-submit-btn">Add Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Template Modal -->
+  <div
+    class="modal-overlay"
+    id="templateModal"
+    style="position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; background:rgba(0,0,0,0.45);"
+  >
+    <div class="modal" style="max-width:700px; width:92%;">
+      <h2><i class='bx bx-copy-alt' style="color:#7c3aed"></i> Course Templates</h2>
+      <p style="font-size:13px; color:#666; margin-bottom:16px;">
+        Save a course structure as a template and apply it to another course.
+      </p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Save template from course</label>
+          <select id="template-source-course"></select>
+        </div>
+        <div class="form-group">
+          <label>Template name</label>
+          <input id="template-name" type="text" placeholder="e.g. Winter 2026 Structure" />
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-bottom:16px;">
+        <button type="button" class="btn btn-primary" onclick="saveTemplate()">Save Template</button>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Apply template to course</label>
+          <select id="template-target-course"></select>
+        </div>
+      </div>
+
+      <div id="template-list"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('templateModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div
+    id="toast"
+    style="display:none; position:fixed; bottom:20px; right:20px; z-index:10000; background:#111827; color:white; padding:12px 16px; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.2); align-items:center; gap:8px;"
+  >
+    <i class='bx bx-check-circle'></i>
+    <span id="toast-msg">Done!</span>
+  </div>
+
+<script>
+    const API_BASE = "http://localhost:3000/api/instructor";
+let courses = [];
+
+const coursesContainer = document.getElementById("courses-container");
+const newCourseForm = document.getElementById("new-course-form");
+const newCategoryForm = document.getElementById("new-category-form");
+const toast = document.getElementById("toast");
+const toastMsg = document.getElementById("toast-msg");
+
+console.log("instructor-courses-backend.js loaded");
+
+loadCourses();
+
+newCourseForm.addEventListener("submit", createCourse);
+newCategoryForm.addEventListener("submit", saveCategory);
+
+async function loadCourses() {
+  const response = await fetch(`${API_BASE}/courses`);
+  const data = await response.json();
+  courses = Array.isArray(data) ? data : [];
+  renderCourses();
+}
+
+function renderCourses() {
+  if (courses.length === 0) {
+    coursesContainer.innerHTML = `
+      <div class="panel">
+        <div class="panel-header">
+          <h2><i class='bx bx-info-circle' style="color:#4e75f5"></i> No Courses Yet</h2>
+        </div>
+        <p style="font-size:14px;color:#666;">Create your first course using the <strong>New Course</strong> button.</p>
+      </div>
+    `;
+    return;
+  }
+
+  coursesContainer.innerHTML = courses.map((course) => renderCourseCard(course)).join("");
+}
+
+function renderCourseCard(course) {
+  const totalStudents = getTotalStudents(course);
+  const totalWeight = getTotalWeight(course);
+  const categories = Array.isArray(course.categories) ? course.categories : [];
+  const isEnabled = course.status === "Enabled";
+  const sectionsText = getSectionsText(course);
+  const headerColor = course.headerColor || "linear-gradient(135deg,#4e75f5ee,#4e75f588)";
+
+  return `
+    <div class="course-header ${isEnabled ? "" : "disabled"}" style="background:${headerColor}">
+      ${isEnabled ? "" : `<div class="disabled-ribbon"><i class='bx bx-lock'></i> Disabled</div>`}
+
+      <div class="header-left">
+        <h1>${escapeHtml(course.courseName)}</h1>
+        <p>${escapeHtml(course.courseCode)} · ${escapeHtml(course.term || "")}${sectionsText ? ` · Sec. ${escapeHtml(sectionsText)}` : ""}</p>
+
+        <div class="header-badges">
+          <span class="badge"><i class='bx bx-calendar'></i>${escapeHtml(course.term || "")}</span>
+          <span class="badge"><i class='bx bx-group'></i>${totalStudents} Students</span>
+          <span class="badge"><i class='bx ${isEnabled ? "bx-check-circle" : "bx-x-circle"}'></i>${isEnabled ? "Active" : "Disabled"}</span>
+          <span class="badge"><i class='bx bx-category'></i>${categories.length} Categories</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button type="button" class="hdr-btn hdr-btn-outline" onclick="toggleCollapseById(${course.id}, this)">
+          <i class='bx bx-chevron-down'></i> Expand
+        </button>
+
+        <button type="button" class="hdr-btn hdr-btn-white" onclick="openAddCategoryModal(${course.id})" title="Add Category">
+          <i class='bx bx-plus'></i>
+        </button>
+
+        <button type="button" class="hdr-btn ${isEnabled ? "hdr-btn-danger" : "hdr-btn-success"}" onclick="toggleCourseStatus(${course.id})">
+          <i class='bx bx-power-off'></i> ${isEnabled ? "Disable" : "Enable"}
+        </button>
+      </div>
+    </div>
+
+    <div class="collapsible-section" id="course-body-${course.id}">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#e0e7ff"><i class='bx bx-category' style="color:#4338ca"></i></div>
+          <div class="stat-data"><div class="num">${categories.length}</div><div class="lbl">Categories</div></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#d1fae5"><i class='bx bx-group' style="color:#059669"></i></div>
+          <div class="stat-data"><div class="num">${totalStudents}</div><div class="lbl">Enrolled Students</div></div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <div class="panel" style="flex:1">
+          <div class="panel-header">
+            <h2><i class='bx bxs-category' style="color:#4e75f5"></i> Assessment Categories & Weights</h2>
+            <button type="button" class="add-btn" onclick="openAddCategoryModal(${course.id})" title="Add Category">
+              <i class='bx bx-plus'></i>
+            </button>
+          </div>
+
+          <div class="category-list">
+            ${categories.length ? categories.map((category) => renderCategory(course.id, category)).join("") : `
+              <div style="padding:16px;border:1px dashed #ddd;border-radius:12px;color:#777;font-size:14px;">
+                No categories yet. Click <strong>+</strong> to add one.
+              </div>
+            `}
+          </div>
+
+          <div class="weight-summary">
+            <div class="weight-summary-top">
+              <span>Total Weight Assigned</span>
+              <span class="weight-total ${totalWeight === 100 ? "ok" : ""}">
+                ${totalWeight}% ${totalWeight === 100 ? "✓" : ""}
+              </span>
+            </div>
+            <div class="wt-bar-bg">
+              <div class="wt-bar-fill" style="width:${Math.min(totalWeight, 100)}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class='bx bxs-group' style="color:#4e75f5"></i> Enrollment</h2>
+            </div>
+
+            <div class="enrollment-bar">
+              ${renderEnrollment(course)}
+            </div>
+
+            <div style="font-size:11px; color:#aaa; margin-top:8px;">Total: ${totalStudents} students</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCategory(courseId, category) {
+  return `
+    <div class="category-card">
+      <div class="category-top">
+        <div class="category-info">
+          <div class="c-name">${escapeHtml(category.name)}</div>
+        </div>
+
+        <div class="weight-pill">
+          <div class="weight-input-wrap">
+            <input
+              class="weight-input"
+              type="number"
+              min="0"
+              max="100"
+              value="${Number(category.weight) || 0}"
+              onchange="updateCategoryField(${courseId}, ${category.id}, 'weight', this.value)"
+            />
+            <span>%</span>
+          </div>
+          <div class="w-sub">Weight</div>
+        </div>
+
+        <div class="count-pill">
+          <input
+            class="count-input"
+            type="number"
+            min="1"
+            value="${Number(category.count) || 1}"
+            onchange="updateCategoryField(${courseId}, ${category.id}, 'count', this.value)"
+          />
+          <div class="c-sub">Count</div>
+        </div>
+
+        <div class="card-actions">
+          <button type="button" class="icon-btn icon-btn-edit" onclick="editCategory(${courseId}, ${category.id})" title="Edit">
+            <i class='bx bxs-edit'></i>
+          </button>
+          <button type="button" class="icon-btn icon-btn-delete" onclick="deleteCategory(${courseId}, ${category.id})" title="Delete">
+            <i class='bx bxs-trash'></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+window.openModal = function (modalId) {
+  const modal = document.getElementById(modalId);
+  if (!modal) return;
+  modal.style.display = "flex";
+  modal.classList.add("open");
+
+  if (modalId === "templateModal") {
+    renderTemplateModal();
+  }
+};
+
+window.closeModal = function (modalId) {
+  const modal = document.getElementById(modalId);
+  if (!modal) return;
+  modal.classList.remove("open");
+  modal.style.display = "none";
+};
+
+function openModal(id)  {console.log("connected"); document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+ document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+  });
+
+
+
+
+function openTemplateModal() {
+  const modal = document.getElementById("templateModal");
+  if (!modal) {
+    console.error("templateModal not found");
+    return;
+  }
+  modal.style.display = "flex";
+}
+
+function openCategoryModal() {
+  const modal = document.getElementById("newCategoryModal");
+  if (!modal) {
+    console.error("newCategoryModal not found");
+    return;
+  }
+  modal.style.display = "flex";
+}
+
+function closeModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (!modal) {
+    console.error(modalId + " not found");
+    return;
+  }
+  modal.style.display = "none";
+}
+
+
+window.openAddCategoryModal = function (courseId) {
+  console.log("add category clicked", courseId);
+  newCategoryForm.reset();
+  document.getElementById("category-course-id").value = courseId;
+  document.getElementById("category-edit-id").value = "";
+  document.getElementById("category-modal-title").innerHTML =
+    "<i class='bx bx-category' style='color:#4e75f5'></i> Add Assessment Category";
+  document.getElementById("category-submit-btn").textContent = "Add Category";
+  openModal("newCategoryModal");
+};
+
+window.toggleCollapseById = function (courseId, btn) {
+  const body = document.getElementById(`course-body-${courseId}`);
+  if (!body) return;
+
+  body.classList.toggle("collapsed");
+
+  btn.innerHTML = body.classList.contains("collapsed")
+    ? "<i class='bx bx-chevron-down'></i> Expand"
+    : "<i class='bx bx-chevron-up'></i> Collapse";
+};
+
+window.toggleCourseStatus = async function (courseId) {
+  const course = courses.find((c) => c.id === courseId);
+  if (!course) return;
+
+  const newStatus = course.status === "Enabled" ? "Disabled" : "Enabled";
+
+  await fetch(`${API_BASE}/courses/${courseId}/status`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: newStatus })
+  });
+
+  showToast(`Course ${newStatus === "Enabled" ? "enabled" : "disabled"}`);
+  await loadCourses();
+};
+
+window.editCategory = function (courseId, categoryId) {
+  const course = courses.find((c) => c.id === courseId);
+  if (!course) return;
+
+  const category = (course.categories || []).find((c) => c.id === categoryId);
+  if (!category) return;
+
+  newCategoryForm.reset();
+  document.getElementById("category-course-id").value = courseId;
+  document.getElementById("category-edit-id").value = categoryId;
+  document.getElementById("category-name").value = category.name;
+  document.getElementById("category-type").value = category.type;
+  document.getElementById("category-weight").value = category.weight;
+  document.getElementById("category-count").value = category.count;
+  document.getElementById("category-modal-title").innerHTML =
+    "<i class='bx bx-edit' style='color:#f59e0b'></i> Edit Assessment Category";
+  document.getElementById("category-submit-btn").textContent = "Update Category";
+  openModal("newCategoryModal");
+};
+
+window.deleteCategory = async function (courseId, categoryId) {
+  const confirmed = window.confirm("Delete this category?");
+  if (!confirmed) return;
+
+  await fetch(`${API_BASE}/courses/${courseId}/categories/${categoryId}`, {
+    method: "DELETE"
+  });
+
+  showToast("Category deleted");
+  await loadCourses();
+};
+
+window.updateCategoryField = async function (courseId, categoryId, field, value) {
+  const course = courses.find((c) => c.id === courseId);
+  if (!course) return;
+
+  const category = (course.categories || []).find((c) => c.id === categoryId);
+  if (!category) return;
+
+  const updatedCategory = {
+    ...category,
+    [field]: Number(value)
+  };
+
+  await fetch(`${API_BASE}/courses/${courseId}/categories/${categoryId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(updatedCategory)
+  });
+
+  await loadCourses();
+};
+
+async function createCourse(e) {
+  e.preventDefault();
+
+  const title = document.getElementById("new-course-title").value.trim();
+  const code = document.getElementById("new-course-code").value.trim();
+  const term = document.getElementById("new-course-semester").value;
+  const sectionsRaw = document.getElementById("new-course-sections").value.trim();
+  const cap = Number(document.getElementById("new-course-cap").value);
+  const status = document.getElementById("new-course-status").value;
+  const description = document.getElementById("new-course-description").value.trim();
+
+  const sectionNames = sectionsRaw
+    ? sectionsRaw.split(",").map((s) => s.trim()).filter(Boolean)
+    : ["A"];
+
+  const sectionCapacity = Math.ceil(cap / sectionNames.length);
+
+  const sections = sectionNames.map((name) => ({
+    name,
+    enrolled: 0,
+    capacity: sectionCapacity
+  }));
+
+  await fetch(`${API_BASE}/courses`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      courseName: title,
+      courseCode: code,
+      term,
+      maxEnrollment: cap,
+      credits: 3,
+      category: "Course",
+      description,
+      status,
+      students: 0,
+      sections,
+      categories: []
+    })
+  });
+
+  closeModal("newCourseModal");
+  showToast("Course created");
+  await loadCourses();
+}
+
+async function saveCategory(e) {
+  e.preventDefault();
+
+  const courseId = Number(document.getElementById("category-course-id").value);
+  const editId = document.getElementById("category-edit-id").value;
+
+  const payload = {
+    name: document.getElementById("category-name").value.trim(),
+    type: document.getElementById("category-type").value,
+    weight: Number(document.getElementById("category-weight").value),
+    count: Number(document.getElementById("category-count").value)
+  };
+
+  if (editId) {
+    await fetch(`${API_BASE}/courses/${courseId}/categories/${editId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    showToast("Category updated");
+  } else {
+    await fetch(`${API_BASE}/courses/${courseId}/categories`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    showToast("Category added");
+  }
+
+  closeModal("newCategoryModal");
+  await loadCourses();
+}
+
+
+window.closeModal = function (modalId) {
+  const modal = document.getElementById(modalId);
+  if (!modal) return;
+  modal.style.display = "none";
+};
+
+function showToast(message) {
+  toastMsg.textContent = message;
+  toast.style.display = "flex";
+
+  setTimeout(() => {
+    toast.style.display = "none";
+  }, 2000);
+}
+
+function renderTemplateModal() {
+  const source = document.getElementById("template-source-course");
+  const target = document.getElementById("template-target-course");
+  const list = document.getElementById("template-list");
+
+  source.innerHTML = courses.map((course) =>
+    `<option value="${course.id}">${escapeHtml(course.courseName)} (${escapeHtml(course.courseCode)})</option>`
+  ).join("");
+
+  target.innerHTML = courses.map((course) =>
+    `<option value="${course.id}">${escapeHtml(course.courseName)} (${escapeHtml(course.courseCode)})</option>`
+  ).join("");
+
+  const templates = getTemplates();
+
+  list.innerHTML = templates.length
+    ? templates.map((tpl) => `
+        <div class="template-item">
+          <div class="template-dot" style="background:#7c3aed"></div>
+          <div class="template-info">
+            <div class="t-name">${escapeHtml(tpl.name)}</div>
+          </div>
+          <span class="template-action" onclick="applyTemplate(${tpl.id})">Apply</span>
+        </div>
+      `).join("")
+    : `<p style="font-size:13px;color:#777;">No saved templates yet.</p>`;
+}
+
+window.saveTemplate = function () {
+  const sourceCourseId = Number(document.getElementById("template-source-course").value);
+  const templateName = document.getElementById("template-name").value.trim();
+
+  if (!sourceCourseId || !templateName) {
+    showToast("Choose a course and template name");
+    return;
+  }
+
+  const sourceCourse = courses.find((c) => c.id === sourceCourseId);
+  const templates = getTemplates();
+
+  templates.push({
+    id: Date.now(),
+    name: templateName,
+    categories: (sourceCourse.categories || []).map((c) => ({
+      name: c.name,
+      type: c.type,
+      weight: c.weight,
+      count: c.count
+    }))
+  });
+
+  localStorage.setItem("scholioCourseTemplates", JSON.stringify(templates));
+  document.getElementById("template-name").value = "";
+  renderTemplateModal();
+  showToast("Template saved");
+};
+
+window.applyTemplate = async function (templateId) {
+  const targetCourseId = Number(document.getElementById("template-target-course").value);
+  if (!targetCourseId) return;
+
+  const templates = getTemplates();
+  const template = templates.find((t) => t.id === templateId);
+  if (!template) return;
+
+  const categories = template.categories.map((c) => ({
+    ...c,
+    id: Date.now() + Math.floor(Math.random() * 100000)
+  }));
+
+  await fetch(`${API_BASE}/courses/${targetCourseId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ categories })
+  });
+
+  renderCourses();
+
+  closeModal("templateModal");
+  showToast("Template applied");
+  await loadCourses();
+
+};
+
+function getTemplates() {
+  return JSON.parse(localStorage.getItem("scholioCourseTemplates") || "[]");
+}
+
+function getTotalStudents(course) {
+  if (Array.isArray(course.sections) && course.sections.length > 0) {
+    return course.sections.reduce((sum, section) => sum + (Number(section.enrolled) || 0), 0);
+  }
+  return Number(course.students) || 0;
+}
+
+function getTotalWeight(course) {
+  return (course.categories || []).reduce((sum, category) => sum + (Number(category.weight) || 0), 0);
+}
+
+function getSectionsText(course) {
+  if (!Array.isArray(course.sections)) return "";
+  return course.sections.map((section) => section.name).join(" & ");
+}
+
+function renderEnrollment(course) {
+  if (!Array.isArray(course.sections) || course.sections.length === 0) {
+    return `<div style="font-size:13px;color:#777;">No section data.</div>`;
+  }
+
+  return course.sections.map((section) => {
+    const enrolled = Number(section.enrolled) || 0;
+    const capacity = Number(section.capacity) || 0;
+    const width = capacity > 0 ? Math.min((enrolled / capacity) * 100, 100) : 0;
+    const fillClass = width >= 90 ? "warning" : "good";
+
+    return `
+      <div class="enroll-label"><span>Section ${escapeHtml(section.name)}</span><span>${enrolled} / ${capacity}</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill ${fillClass}" style="width:${width}%"></div></div>
+    `;
+  }).join("");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+  </script>
+  
+  
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Scholio — Course</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <link rel="stylesheet" href="styles3.css">
+</head>
+<body>
+ <nav>
+  <div class="nav-logo">
+    <i class='bx bxs-graduation'></i>
+    Smart Course Companion: Scholio
+  </div>
+  <ul>
+    <li><a href="dashboard.html"><i class='bx bxs-dashboard'></i> Dashboard</a></li>
+    <li><a href="course.html"class="active" ><i class='bx bxs-book-alt'></i> Courses</a></li>
+    <li><a href="grades.html"><i class='bx bxs-check-circle'></i> Grades</a></li>
+    <li><a href="index.html" class="logout"><i class='bx bx-log-out'></i> Logout</a></li>
+  </ul>
+</nav>
+<div class="page">
+  <div class="course-header" id="course-header" style="background:linear-gradient(135deg,#4e75f5ee,#4e75f588)">
+    <div class="header-left">
+     <h1 id="course-name">Course</h1>
+      <p id="course-code"></p>  
+      <div class="header-badges">
+<span class="badge"><i class='bx bx-user'></i><span id="hdr-instructor"></span></span>        <span class="badge"><i class='bx bx-calendar'></i><span id="hdr-term"></span></span>
+        <span class="badge"><i class='bx bx-stats'></i><span id="hdr-avg">0%</span> avg</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="hdr-btn hdr-btn-outline" onclick="toggleCollapse(this, 'collapsible')">
+         <i class='bx bx-minus'></i> Expand
+      </button>
+      <button class="hdr-btn hdr-btn-white" onclick="openAddModal()">
+         <i class='bx bx-plus'></i> Add Assessment
+      </button>
+    </div>
+  </div>
+  <div class="collapsible-section collapsed" id="collapsible">
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e0e7ff"><i class='bx bx-list-check' style="color:#4338ca"></i></div>
+      <div class="stat-data"><div class="num" id="stat-total">0</div><div class="lbl">Total Assessments</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#d1fae5"><i class='bx bx-check-circle' style="color:#059669"></i></div>
+      <div class="stat-data"><div class="num" id="stat-done">0</div><div class="lbl">Completed</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fef3c7"><i class='bx bx-time' style="color:#d97706"></i></div>
+      <div class="stat-data"><div class="num" id="stat-pending">0</div><div class="lbl">Pending</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e0e7ff"><i class='bx bx-trending-up' style="color:#4e75f5"></i></div>
+      <div class="stat-data"><div class="num" id="stat-weighted">0%</div><div class="lbl">Weighted Avg</div></div>
+    </div>
+  </div>
+  <div class="main-grid">
+    <div class="panel" style="flex:1">
+      <div class="panel-header">
+        <h2><i class='bx bxs-notepad' style="color:#4e75f5"></i> Assessments</h2>
+        <div class="add-btn" onclick="openAddModal()" title="Add Assessment">
+          <i class='bx bx-plus'></i>
+        </div>
+      </div>
+      <div id="assess-list"></div>
+    </div>
+    <div class="right-col">
+      <div class="panel">
+        <div class="panel-header">
+          <h2><i class='bx bx-trending-up' style="color:#4e75f5"></i> Progress</h2>
+        </div>
+        <div class="progress-label"><span>Weighted Grade</span><span id="prog-pct">0%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill good" id="prog-bar" style="width:0%"></div></div>
+        <div class="progress-label"><span>Assessments Done</span><span id="prog-done">0 / 0</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill good" id="prog-done-bar" style="width:0%"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <h2><i class='bx bxs-calendar-event' style="color:#4e75f5"></i> Upcoming</h2>
+        </div>
+        <div id="upcoming-list"></div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+<div id="addAssessmentModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:999; align-items:center; justify-content:center;">
+  <div style="background:white; padding:24px; border-radius:16px; width:420px; max-width:90%; margin:auto;">
+    <h2>Add Assessment</h2>
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" id="assess-name" placeholder="e.g. Quiz 1">
+    </div>
+    <div class="form-group">
+      <label>Day</label>
+      <input type="text" id="assess-day" placeholder="e.g. 26">
+    </div>
+    <div class="form-group">
+      <label>Month</label>
+      <input type="text" id="assess-month" placeholder="e.g. FEB">
+    </div>
+    <div class="form-group">
+  <label>Type</label>
+  <select id="assess-type">
+    <option value="Quiz">Quiz</option>
+    <option value="Assignment">Assignment</option>
+    <option value="Lab">Lab</option>
+    <option value="Exam">Exam</option>
+  </select>
+</div>
+<div class="form-group">
+  <label>Total Marks</label>
+  <input type="number" id="assess-total" placeholder="e.g. 100">
+</div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+  <button onclick="closeAddModal()" style="padding:10px 18px; border-radius:8px; background:#e5e7eb; color:#374151; font-weight:600; cursor:pointer;">Cancel</button>
+  <button onclick="addAssessment()" style="padding:10px 18px; border-radius:8px; background:#4e75f5; color:white; font-weight:600; cursor:pointer;">Add</button>
+</div>
+  </div>
+</div>
+  <script src="script.js"></script>
+<script>
+let editingAssessmentId = null;
+// open add assessment modal
+function openAddModal() {
+  document.getElementById("addAssessmentModal").style.display = "flex";
+}
+// close modal
+function closeAddModal() {
+  document.getElementById("addAssessmentModal").style.display = "none";
+}
+// add or update assessment
+function addAssessment() {
+  const title = document.getElementById("assess-name").value;
+  const day = document.getElementById("assess-day").value;
+  const month = document.getElementById("assess-month").value;
+  // get selected course from localStorage
+  const course = localStorage.getItem("selectedCourseCode");
+  if (!course) {
+  alert("Please open a course first");
+  return;
+}
+  const type = document.getElementById("assess-type").value;
+  const total = document.getElementById("assess-total").value;
+  const userId = localStorage.getItem("userId");
+  // simple validation
+  if (!title || !day || !month || !course || !type || !total) {
+    alert("Please fill all fields");
+    return;
+  }
+  // decide add or edit
+  const url = editingAssessmentId
+    ? `http://localhost:3000/api/student/assessments/${editingAssessmentId}`
+    : "http://localhost:3000/api/student/assessments";
+  const method = editingAssessmentId ? "PUT" : "POST";
+  // send request to backend
+  fetch(url, {
+    method: method,
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ userId, title, day, month, course, type, total })
+  })
+    .then(res => res.json())
+    .then(() => {
+      closeAddModal();
+      document.getElementById("assess-name").value = "";
+      document.getElementById("assess-day").value = "";
+      document.getElementById("assess-month").value = "";
+      document.getElementById("assess-type").value = "Quiz";
+      document.getElementById("assess-total").value = "";
+      editingAssessmentId = null;
+      loadAssessments();
+    })
+    .catch(err => {
+      console.log(err);
+      alert("Error saving assessment");
+    });
+}
+// return style based on assessment type
+function getAssessmentStyle(type) {
+  if (type === "Assignment") {
+    return {
+      icon: "bx-file",
+      bg: "#e0e7ff",
+      color: "#4e75f5"
+    };
+  }
+  if (type === "Quiz") {
+    return {
+      icon: "bx-edit",
+      bg: "#fef3c7",
+      color: "#d97706"
+    };
+  }
+  if (type === "Lab") {
+    return {
+      icon: "bx-test-tube",
+      bg: "#dcfce7",
+      color: "#16a34a"
+    };
+  }
+  return {
+    icon: "bx-book",
+    bg: "#fee2e2",
+    color: "#dc2626"
+  };
+}
+// return weight for each type
+function getWeight(type) {
+  if (type === "Quiz") return 5;
+  if (type === "Assignment") return 10;
+  if (type === "Lab") return 10;
+  if (type === "Midterm" || type === "Midterm Exam") return 30;
+  if (type === "Exam" || type === "Final Exam") return 40;
+  return 10;
+}
+// load all assessments for current course
+function loadAssessments() {
+  const userId = localStorage.getItem("userId");
+fetch(`http://localhost:3000/api/student/assessments?userId=${userId}`)
+    .then(res => res.json())
+    .then(assessments => {
+      const selectedCode = localStorage.getItem("selectedCourseCode");
+      // filter only current course
+      const filteredAssessments = selectedCode
+      ? assessments.filter(item => item.course === selectedCode)
+      : assessments;
+      let total = filteredAssessments.length;
+      let completed = 0;
+      let pending = 0;
+      let weightedSum = 0;
+      let weightUsed = 0;
+      const assessList = document.getElementById("assess-list");
+      const upcomingList = document.getElementById("upcoming-list");
+      assessList.innerHTML = "";
+      upcomingList.innerHTML = "";
+      // loop through assessments
+      filteredAssessments.forEach(item => {
+  const weight = getWeight(item.type);
+  const style = getAssessmentStyle(item.type);
+
+  if (item.mark !== "" && item.mark !== null && item.mark !== undefined) {
+    completed++;
+
+    if (Number(item.total) > 0) {
+      const percentage = (Number(item.mark) / Number(item.total)) * 100;
+      weightedSum += percentage * weight;
+      weightUsed += weight;
+    }
+  } else {
+    pending++;
+  }
+  const card = document.createElement("div");
+    card.className = "assess-card";
+    card.innerHTML = `
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div style="
+        width:46px;
+        height:46px;
+        border-radius:12px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:${style.bg};
+        color:${style.color};
+        font-size:20px;
+      ">
+        <i class='bx ${style.icon}'></i>
+      </div>
+      <div style="line-height:1.3;">
+        <div style="font-weight:700; font-size:16px;">${item.title}</div>
+        <div style="margin-top:6px; color:#666; font-size:13px; display:flex; gap:10px; align-items:center;"><i class='bx bx-calendar'></i>Due ${item.month} ${item.day}</div>
+        <div style="margin-top:6px; color:#666; font-size:13px; display:flex; gap:10px; align-items:center;">Weight: ${weight}% • Total: ${item.total}</div>
+        <div style="margin-top:6px; color:#666; font-size:13px; display:flex; gap:10px; align-items:center;">Course: ${item.course}</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+  <span style="
+    padding:6px 10px;
+    border-radius:10px;
+    font-weight:600;
+    background:#f3f4f6;
+    color:#374151;
+    font-size:13px;
+  ">
+    ${item.mark !== "" && item.mark !== null && item.mark !== undefined
+      ? `${item.mark} / ${item.total}`
+      : "No grade yet"}
+  </span>
+
+  <span style="
+    padding:6px 12px;
+    border-radius:999px;
+    font-weight:600;
+    background:${item.mark !== "" && item.mark !== null && item.mark !== undefined ? "#dcfce7" : "#fef3c7"};
+    color:${item.mark !== "" && item.mark !== null && item.mark !== undefined ? "#16a34a" : "#d97706"};
+  ">
+    ${item.mark !== "" && item.mark !== null && item.mark !== undefined ? "Completed" : "Pending"}
+  </span>
+
+  <button onclick="editAssessment(${item.id}, '${item.title}', '${item.day}', '${item.month}', '${item.course}', '${item.type}', ${item.total})"
+    style="
+      width:28px;
+      height:28px;
+      border:none;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      background:#e0e7ff;
+      color:#4e75f5;
+      font-size:16px;
+    "
+    title="Edit">
+    <i class='bx bx-edit'></i>
+  </button>
+
+  <button onclick="deleteAssessment(${item.id})"
+    style="
+      width:28px;
+      height:28px;
+      border:none;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      background:#fef2f2;
+      color:#dc2626;
+      font-size:16px;
+    "
+    title="Delete">
+    <i class='bx bx-trash'></i>
+  </button>
+</div>
+`;
+        assessList.appendChild(card);
+        const upcoming = document.createElement("div");
+        upcoming.className = "upcoming-item";
+        upcoming.innerHTML = `
+          <div class="upcoming-info">
+            <div class="u-name">${item.title}</div>
+            <div class="u-sub">${item.course}</div>
+          </div>
+          <div class="u-due">
+            <div class="u-date">${item.day} ${item.month}</div>
+          </div>
+        `;
+        upcomingList.appendChild(upcoming);
+      });
+      const weightedAverage = weightUsed > 0 ? (weightedSum / weightUsed) : 0;
+      const donePercent = total > 0 ? (completed / total) * 100 : 0;
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-done").textContent = completed;
+      document.getElementById("stat-pending").textContent = pending;
+      document.getElementById("stat-weighted").textContent = weightedAverage.toFixed(1) + "%";
+
+      document.getElementById("prog-pct").textContent = weightedAverage.toFixed(1) + "%";
+      document.getElementById("prog-bar").style.width = weightedAverage + "%";
+      document.getElementById("prog-done").textContent = `${completed} / ${total}`;
+      document.getElementById("prog-done-bar").style.width = donePercent + "%";
+      });
+  }
+   document.addEventListener("DOMContentLoaded", function () {
+  let savedCode = localStorage.getItem("selectedCourseCode");
+
+  const userId = localStorage.getItem("userId");
+
+fetch(`http://localhost:3000/api/student/courses?userId=${userId}`)
+    .then(res => res.json())
+    .then(courses => {
+      if (courses.length === 0) {
+        localStorage.removeItem("selectedCourseName");
+        localStorage.removeItem("selectedCourseCode");
+        localStorage.removeItem("selectedCourseInstructor");
+        localStorage.removeItem("selectedCourseTerm");
+
+        document.getElementById("course-name").textContent = "No course";
+        document.getElementById("course-code").textContent = "";
+        document.getElementById("hdr-instructor").textContent = "";
+        document.getElementById("hdr-term").textContent = "";
+        document.getElementById("assess-list").innerHTML = "";
+        document.getElementById("upcoming-list").innerHTML = "";
+        return;
+      }
+
+      let selectedCourse = courses.find(course => course.code === savedCode);
+
+      document.getElementById("course-name").textContent = selectedCourse.name;
+      document.getElementById("course-code").textContent = selectedCourse.code;
+      document.getElementById("hdr-instructor").textContent = selectedCourse.instructor || "Dr. Unknown";
+      document.getElementById("hdr-term").textContent = selectedCourse.term || "Not set";
+
+      document.getElementById("course-header").style.background =
+       getCourseHeaderStyle(selectedCourse.code, courses);
+      if (!selectedCourse) {
+        selectedCourse = courses[0];
+      }
+
+      localStorage.setItem("selectedCourseName", selectedCourse.name);
+      localStorage.setItem("selectedCourseCode", selectedCourse.code);
+      localStorage.setItem("selectedCourseInstructor", selectedCourse.instructor || "");
+      localStorage.setItem("selectedCourseTerm", selectedCourse.term || "");
+
+      document.getElementById("course-name").textContent = selectedCourse.name;
+      document.getElementById("course-code").textContent = selectedCourse.code;
+      document.getElementById("hdr-instructor").textContent = selectedCourse.instructor || "Dr. Unknown";
+      document.getElementById("hdr-term").textContent = selectedCourse.term || "Not set";
+
+      loadAssessments();
+    });
+});
+// delete assessment
+function deleteAssessment(id) {
+  fetch(`http://localhost:3000/api/student/assessments/${id}`, {
+    method: "DELETE"
+  })
+  .then(() => loadAssessments())
+  .catch(err => {
+    console.log(err);
+    alert("Error deleting");
+  });
+}
+
+// fill modal for editing
+function editAssessment(id, title, day, month, course, type, total) {
+  editingAssessmentId = id;
+  document.getElementById("assess-name").value = title;
+  document.getElementById("assess-day").value = day;
+  document.getElementById("assess-month").value = month;
+  document.getElementById("assess-type").value = type;
+  document.getElementById("assess-total").value = total;
+  openAddModal();
+}
+
+function getCourseColorClass(courseCode, courses) {
+  const index = courses.findIndex(course => course.code === courseCode);
+  const colors = ["blue", "green", "orange", "purple"];
+  return colors[index % colors.length];
+}
+
+function getCourseHeaderStyle(courseCode, courses) {
+  const colorClass = getCourseColorClass(courseCode, courses);
+
+  if (colorClass === "green") {
+    return "linear-gradient(135deg,#22c55e,#15803d)";
+  }
+  if (colorClass === "orange") {
+    return "linear-gradient(135deg,#f59e0b,#c2410c)";
+  }
+  if (colorClass === "purple") {
+    return "linear-gradient(135deg,#8b5cf6,#6d28d9)";
+  }
+
+  return "linear-gradient(135deg,#4e75f5,#1d4ed8)";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scholio — Grades</title>
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles2.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <i class='bx bxs-graduation'></i>
+    Smart Course Companion: Scholio
+  </div>
+  <ul>
+    <li><a href="dashboard.html"><i class='bx bxs-dashboard'></i> Dashboard</a></li>
+    <li><a href="course.html"><i class='bx bxs-book-alt'></i> Courses</a></li>
+    <li><a href="grades.html" class="active"><i class='bx bxs-check-circle'></i> Grades</a></li>
+    <li><a href="index.html" class="logout"><i class='bx bx-log-out'></i> Logout</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+
+  <!-- Top Banner -->
+  <div class="welcome-banner">
+    <div class="welcome-text">
+      <h1>Grades Overview</h1>
+      <p>Track your earned marks and current averages across all courses</p>
+    </div>
+    <div class="stats-row" id="stats-row">
+      <div class="stat-box"><div class="num">—</div><div class="label">Courses</div></div>
+      <div class="stat-box highlight"><div class="num">—</div><div class="label">Overall Avg</div></div>
+      <div class="stat-box"><div class="num">—</div><div class="label">Assessments</div></div>
+      <div class="stat-box"><div class="num">—</div><div class="label">Letter Grade</div></div>
+    </div>
+  </div>
+
+  <!-- Grade Cards Grid -->
+  <div class="grades-grid" id="grades-grid">
+    <div style="grid-column:1/-1; text-align:center; color:#aaa; padding:40px 0; font-size:14px;">
+      <i class='bx bx-loader-alt' style="font-size:24px; display:block; margin-bottom:8px;"></i>
+      Loading grades…
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+  const API    = 'http://localhost:3000/api/student';
+  const userId = localStorage.getItem('userId');
+  if (!userId) window.location.href = 'index.html';
+
+  const COLORS = ['blue', 'green', 'orange', 'purple'];
+
+  const PILL_CLASS = {
+    Quiz:       'pill-quiz',
+    Assignment: 'pill-assign',
+    Exam:       'pill-exam',
+    Project:    'pill-project',
+  };
+
+  function pctClass(pct) {
+    if (pct === null) return 'pct-na';
+    return pct >= 80 ? 'pct-high' : 'pct-low';
+  }
+
+  function letterGrade(avg) {
+    if (avg >= 90) return 'A+';
+    if (avg >= 85) return 'A';
+    if (avg >= 80) return 'A-';
+    if (avg >= 75) return 'B+';
+    if (avg >= 70) return 'B';
+    if (avg >= 65) return 'B-';
+    if (avg >= 60) return 'C+';
+    if (avg >= 55) return 'C';
+    if (avg >= 50) return 'D';
+    return 'F';
+  }
+
+  /* ── LOAD ── */
+  async function loadAll() {
+    try {
+      const [cRes, aRes] = await Promise.all([
+        fetch(`${API}/courses?userId=${userId}`),
+        fetch(`${API}/assessments?userId=${userId}`)
+      ]);
+      if (!cRes.ok || !aRes.ok) throw new Error('Server error');
+      const courses     = await cRes.json();
+      const assessments = await aRes.json();
+      renderStats(courses, assessments);
+      renderCards(courses, assessments);
+    } catch (err) {
+      document.getElementById('grades-grid').innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;color:#e55;padding:40px 0;font-size:14px;">
+          Could not connect to the server. Make sure it is running on
+          <strong>http://localhost:3000</strong>.
+        </div>`;
+      console.error(err);
+    }
+  }
+
+  /* ── STATS ── */
+  function renderStats(courses, assessments) {
+    const graded = assessments.filter(
+      a => a.mark !== '' && a.mark !== null && Number(a.total) > 0
+    );
+    let overallAvg = null;
+    if (graded.length) {
+      const sum = graded.reduce(
+        (s, a) => s + (Number(a.mark) / Number(a.total)) * 100, 0
+      );
+      overallAvg = Math.round(sum / graded.length);
+    }
+    document.getElementById('stats-row').innerHTML = `
+      <div class="stat-box">
+        <div class="num">${courses.length}</div><div class="label">Courses</div>
+      </div>
+      <div class="stat-box highlight">
+        <div class="num">${overallAvg !== null ? overallAvg + '%' : '—'}</div>
+        <div class="label">Overall Avg</div>
+      </div>
+      <div class="stat-box">
+        <div class="num">${assessments.length}</div><div class="label">Assessments</div>
+      </div>
+      <div class="stat-box">
+        <div class="num">${overallAvg !== null ? letterGrade(overallAvg) : '—'}</div>
+        <div class="label">Letter Grade</div>
+      </div>
+    `;
+  }
+
+  /* ── CARDS ── */
+  function renderCards(courses, assessments) {
+    const grid = document.getElementById('grades-grid');
+
+    if (!courses.length) {
+      grid.innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;color:#aaa;padding:40px 0;font-size:14px;">
+          No courses yet. Add a course from the <a href="course.html">Courses</a> page.
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = courses.map((course, i) => {
+      const color  = COLORS[i % COLORS.length];
+      const cas    = assessments.filter(a => a.course === course.code);
+      const graded = cas.filter(
+        a => a.mark !== '' && a.mark !== null && Number(a.total) > 0
+      );
+
+      let avg = null;
+      if (graded.length) {
+        const sum = graded.reduce(
+          (s, a) => s + (Number(a.mark) / Number(a.total)) * 100, 0
+        );
+        avg = Math.round(sum / graded.length);
+      }
+
+      const earnedSum  = graded.reduce((s, a) => s + Number(a.mark),  0);
+      const totalSum   = graded.reduce((s, a) => s + Number(a.total), 0);
+      const avgDisplay = avg !== null ? avg + '%' : '—';
+      const progressW  = avg !== null ? Math.min(avg, 100) : 0;
+      const ptLabel    = graded.length ? `${earnedSum} / ${totalSum} pts` : 'No marks yet';
+      const instrLine  = course.instructor
+        ? `${course.instructor} · ${course.term}`
+        : course.term;
+
+      /* one row per assessment — mark input is editable */
+      const rows = cas.map(a => {
+        const hasGrade   = a.mark !== '' && a.mark !== null;
+        const pct        = hasGrade
+          ? Math.round((Number(a.mark) / Number(a.total)) * 100)
+          : null;
+        const pctDisplay = pct !== null ? pct + '%' : '—';
+        const pillCls    = PILL_CLASS[a.type] || 'pill-assign';
+
+        return `
+          <tr>
+            <td class="assess-name">${a.title}</td>
+            <td><span class="type-pill ${pillCls}">${a.type}</span></td>
+            <td>
+              <input
+                class="mark-input"
+                type="number"
+                min="0"
+                max="${a.total}"
+                value="${hasGrade ? a.mark : ''}"
+                placeholder="—"
+                ${hasGrade ? '' : 'style="color:#bbb;"'}
+                onchange="saveMark(${a.id}, ${a.total}, this)"
+              />
+              <span class="mark-sep">/</span>
+              <input class="mark-input" value="${a.total}" readonly/>
+            </td>
+            <td><span class="row-pct ${pctClass(pct)}">${pctDisplay}</span></td>
+          </tr>`;
+      }).join('');
+
+      const emptyRow = `
+        <tr>
+          <td colspan="4" style="color:#aaa;padding:12px 6px;">
+            No assessments yet — add them from the
+            <a href="course.html">Courses</a> page.
+          </td>
+        </tr>`;
+
+      return `
+        <div class="grade-card ${color}">
+          <div class="grade-card-header">
+            <div class="card-title-group">
+              <span class="card-code">${course.code}</span>
+              <span class="card-name">${course.name}</span>
+              <span class="card-instructor">${instrLine}</span>
+            </div>
+            <div class="avg-circle">
+              <span class="pct">${avgDisplay}</span>
+              <span class="lbl">AVG</span>
+            </div>
+          </div>
+
+          <table class="assess-table">
+            <thead>
+              <tr>
+                <th>Assessment</th><th>Type</th><th>Marks</th><th>%</th>
+              </tr>
+            </thead>
+            <tbody>${rows || emptyRow}</tbody>
+          </table>
+
+          <div class="progress-wrap" style="margin-top:16px;">
+            <div class="progress-fill" style="width:${progressW}%"></div>
+          </div>
+          <div class="progress-label" style="display:flex;justify-content:space-between;">
+            <span>Current average: ${avgDisplay}</span>
+            <span>${ptLabel}</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  /* ── SAVE MARK ──
+     PUT /api/student/assessments/:id/mark
+     student.js now also sets status = 'completed'
+  ── */
+  async function saveMark(id, total, input) {
+    const raw = input.value.trim();
+
+    // Clearing the field resets to pending
+    if (raw === '') {
+      try {
+        await fetch(`${API}/assessments/${id}/mark`, {
+          method:  'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ mark: '' }),
+        });
+        await loadAll();
+      } catch (err) { console.error(err); }
+      return;
+    }
+
+    const mark = Number(raw);
+    if (isNaN(mark) || mark < 0 || mark > total) {
+      alert(`Mark must be between 0 and ${total}.`);
+      input.value = '';
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API}/assessments/${id}/mark`, {
+        method:  'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ mark: String(mark) }),
+      });
+      if (!res.ok) {
+        const d = await res.json();
+        alert(d.message || 'Could not save mark.');
+        return;
+      }
+      await loadAll();
+    } catch (err) {
+      alert('Network error — could not save mark.');
+      console.error(err);
+    }
+  }
+
+  loadAll();
+</script>
+</body>
+</html>

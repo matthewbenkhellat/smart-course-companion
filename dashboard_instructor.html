@@ -1,0 +1,380 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scholio — Instructor Dashboard</title>
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" >
+  <link rel="stylesheet" href="styles2.css">
+</head>
+<body>
+<!--Navigation bar--> 
+<nav>
+  <div class="nav-logo">
+    <i class='bx bxs-graduation'></i>
+    Smart Course Companion: Scholio
+  </div>
+  <ul>
+    <li><a href="dashboard_instructor.html" class="active"><i class='bx bxs-dashboard'></i> Dashboard</a></li>
+    <li><a href="instructor-courses.html"><i class='bx bxs-book-alt'></i> Courses</a></li>
+    <li><a href="index.html" class="logout"><i class='bx bx-log-out'></i> Logout</a></li>
+  </ul>
+</nav>
+
+
+<!--Main page content--> 
+<div class="page">
+
+  <!-- Welcome Banner -->
+  <div class="welcome-banner">
+    <div class="welcome-text">
+      <h1>Welcome! </h1>
+      <p>Instructor Control Panel </p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="num" id="stat-courses">0</div>
+        <div class="label">Courses</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" id="stat-active">0</div>
+        <div class="label">Active</div>
+      </div>
+      <div class="stat-box" >
+        <div class="num" id="stat-students">0</div>
+        <div class="label">Students</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page Two Columns -->
+  <div class="columns">
+
+    <!-- Left side -->
+    <div class="left-col">
+
+      <!-- Add New Course -->
+      <div class="card">
+        <div class="section-header">
+          <h2 id="form-title"><i class='bx bx-plus-circle' style="color:#4e75f5"></i> Add New Course</h2>
+        </div>
+
+        <form id="add-course-form">
+          <div class="form-grid">
+          <div class="form-group">
+            <label>Course Name</label>
+            <input id="course-name" type="text" placeholder="e.g. Web Prog."/>
+          </div>
+          <div class="form-group">
+            <label>Course Code</label>
+            <input id="course-code" type="text" placeholder="e.g. SOEN 287"/>
+          </div>
+          <div class="form-group">
+            <label>Term</label>
+            <select id="course-term">
+              <option value="" disabled selected>Select Term</option>
+              <option>Winter 2026</option>
+              <option>Summer 2026</option>
+              <option>Fall 2026</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Max Enrollment</label>
+            <input id="course-max" type="number" placeholder="e.g. 40"/>
+          </div>
+          <div class="form-group">
+            <label>Credits</label>
+            <select id="course-credits">
+              <option value="" disabled selected>Select Credits</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+              <option>4</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="course-category">
+              <option value="" disabled selected>Select Category</option>
+              <option>Software Engineering</option>
+              <option>Computer Science</option>
+              <option>Engineering</option>
+              <option>Mathematics</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label>Description</label>
+            <textarea id="course-description" rows="2" placeholder="Short course description…"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="course-status">
+              <option>Enabled</option>
+              <option>Disabled</option>
+            </select>
+          </div>
+        </div>
+        <!-- Form buttons -->
+        <div class="form-actions">
+          <button type="button" class="btn btn-cancel">Cancel</button>
+          <button type="submit" class="btn btn-save"><i class='bx bx-plus'></i> Add Course</button>
+        </div></form>
+        
+      </div>
+
+    </div>
+
+    <!-- Right side -->
+    <div class="right-col">
+
+     <!-- Manage Courses — no Instructor, no Actions -->
+      <div class="card">
+        <div class="section-header">
+          <h2><i class='bx bxs-cog' style="color:#4e75f5"></i> Manage Courses</h2>
+          <span id="course-summary" style="font-size:.75rem;color:var(--muted);">0 courses</span>
+        </div>
+        <div style="width:100%; max-width:700px;">
+        <table class="courses-table" style="table-layout: fixed; width: 100%;">
+          <thead>
+            <tr>
+              <th style="width: 10%;">Code</th>
+              <th style="width: 20%;">Course Name</th>
+              <th style="width: 20%;">Term</th>
+              <th style="width: 10%;">Students</th>
+              <th style="width: 15%;">Status</th>
+              <th style="width: 20%;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="courses-table-body">
+
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+  const API_BASE = "http://localhost:3000/api/instructor";
+  let courses = [];
+  let editIndex = null;
+
+  const submitButton = document.querySelector(".btn-save");
+  const formTitle = document.getElementById("form-title");
+  const addCourseForm = document.getElementById("add-course-form");
+
+  async function apiFetch(url, options = {}) {
+    const response = await fetch(url, options);
+
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(text || `Request failed with status ${response.status}`);
+    }
+
+    const contentType = response.headers.get("content-type") || "";
+    return contentType.includes("application/json") ? response.json() : null;
+  }
+
+  async function loadCourses() {
+    try {
+      const data = await apiFetch(`${API_BASE}/courses`);
+      courses = Array.isArray(data) ? data : [];
+      renderCourses();
+      updateStats();
+    } catch (err) {
+      console.error("loadCourses failed:", err);
+      alert("Could not load courses. Check server/console.");
+    }
+  }
+
+  addCourseForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const maxEnrollment = Number(document.getElementById("course-max").value) || 0;
+
+    const course = {
+      courseName: document.getElementById("course-name").value.trim(),
+      courseCode: document.getElementById("course-code").value.trim(),
+      term: document.getElementById("course-term").value,
+      maxEnrollment,
+      credits: Number(document.getElementById("course-credits").value) || 3,
+      category: document.getElementById("course-category").value || "Course",
+      description: document.getElementById("course-description").value.trim(),
+      status: document.getElementById("course-status").value,
+      students: 0,
+      sections: [{ name: "A", capacity: maxEnrollment }],
+      categories: []
+    };
+
+    if (!course.courseName || !course.courseCode || !course.term) {
+      alert("Please fill in Course Name, Course Code, and Term.");
+      return;
+    }
+
+    try {
+      if (editIndex === null) {
+        await apiFetch(`${API_BASE}/courses`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(course)
+        });
+      } else {
+        const current = courses[editIndex];
+        await apiFetch(`${API_BASE}/courses/${current.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...current,
+            ...course,
+            sections: current.sections?.length
+              ? current.sections
+              : [{ name: "A", capacity: maxEnrollment }]
+          })
+        });
+        editIndex = null;
+      }
+
+      addCourseForm.reset();
+      submitButton.innerHTML = "<i class='bx bx-plus'></i> Add Course";
+      formTitle.innerHTML = "<i class='bx bx-plus-circle' style='color:#4e75f5'></i> Add New Course";
+
+      await loadCourses();
+    } catch (err) {
+      console.error("save course failed:", err);
+      alert("Course save failed. Check console.");
+    }
+  });
+
+  function renderCourses() {
+    const tableBody = document.getElementById("courses-table-body");
+    tableBody.innerHTML = "";
+
+    courses.forEach((course, index) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${course.courseCode}</td>
+        <td>${course.courseName}</td>
+        <td>${course.term}</td>
+        <td>${Number(course.students) || 0}</td>
+        <td>${course.status}</td>
+        <td class="actions-cell">
+          <div style="display:flex; gap:6px;">
+            <button
+              class="btn-edit"
+              data-index="${index}"
+              style="background:#4e75f5; color:white; border:none; padding:4px 8px; border-radius:6px; cursor:pointer;">
+              Edit
+            </button>
+
+            <button
+              class="btn-toggle"
+              data-index="${index}"
+              style="background:#999; color:white; border:none; padding:4px 8px; border-radius:6px; cursor:pointer;">
+              ${course.status === "Enabled" ? "Disable" : "Enable"}
+            </button>
+
+            <button
+              class="btn-delete"
+              data-index="${index}"
+              style="background:#e74c3c; color:white; border:none; padding:4px 8px; border-radius:6px; cursor:pointer;">
+              Delete
+            </button>
+          </div>
+        </td>
+      `;
+      tableBody.appendChild(row);
+    });
+
+    addDeleteListeners();
+    addToggleListeners();
+    addEditListeners();
+  }
+
+  function addEditListeners() {
+    document.querySelectorAll(".btn-edit").forEach((button) => {
+      button.addEventListener("click", function () {
+        const index = Number(this.getAttribute("data-index"));
+        const course = courses[index];
+
+        document.getElementById("course-name").value = course.courseName || "";
+        document.getElementById("course-code").value = course.courseCode || "";
+        document.getElementById("course-term").value = course.term || "";
+        document.getElementById("course-max").value = course.maxEnrollment || 0;
+        document.getElementById("course-credits").value = course.credits || 3;
+        document.getElementById("course-category").value = course.category || "";
+        document.getElementById("course-description").value = course.description || "";
+        document.getElementById("course-status").value = course.status || "Enabled";
+
+        editIndex = index;
+        submitButton.textContent = "Update Course";
+        formTitle.innerHTML = "<i class='bx bx-edit' style='color:#f39c12'></i> Edit Course";
+      });
+    });
+  }
+
+  function addDeleteListeners() {
+    document.querySelectorAll(".btn-delete").forEach((button) => {
+      button.addEventListener("click", async function () {
+        const index = Number(this.getAttribute("data-index"));
+        const courseId = courses[index].id;
+
+        try {
+          await apiFetch(`${API_BASE}/courses/${courseId}`, { method: "DELETE" });
+          await loadCourses();
+        } catch (err) {
+          console.error("delete failed:", err);
+          alert("Delete failed.");
+        }
+      });
+    });
+  }
+
+  function addToggleListeners() {
+    document.querySelectorAll(".btn-toggle").forEach((button) => {
+      button.addEventListener("click", async function () {
+        const index = Number(this.getAttribute("data-index"));
+        const course = courses[index];
+        const newStatus = course.status === "Enabled" ? "Disabled" : "Enabled";
+
+        try {
+          await apiFetch(`${API_BASE}/courses/${course.id}/status`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: newStatus })
+          });
+          await loadCourses();
+        } catch (err) {
+          console.error("toggle failed:", err);
+          alert("Status update failed.");
+        }
+      });
+    });
+  }
+
+  function updateStats() {
+    const totalCourses = courses.length;
+    const activeCourses = courses.filter((course) => course.status === "Enabled").length;
+    const totalStudents = courses.reduce((sum, course) => sum + (Number(course.students) || 0), 0);
+
+    document.getElementById("stat-courses").textContent = totalCourses;
+    document.getElementById("stat-active").textContent = activeCourses;
+    document.getElementById("stat-students").textContent = totalStudents;
+
+    const summary = document.getElementById("course-summary");
+    if (summary) {
+      summary.textContent = `${courses.length} course${courses.length !== 1 ? "s" : ""}`;
+    }
+  }
+
+  loadCourses();
+</script>
+</body>
+</html>
